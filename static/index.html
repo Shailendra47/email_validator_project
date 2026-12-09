@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Clean email lists: remove invalid, disposable, dead-domain and duplicate addresses.">
+  <title>Email Validator - Clean &amp; Verify Email Lists</title>
+  <link rel="icon" type="image/png" href="/static/image/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css?v=32">
+</head>
+<body class="dashboard-body">
+
+<div class="app-layout">
+
+  <!-- ============ 1. LEFT SIDEBAR RAIL (64px desktop / Topbar mobile) ============ -->
+  <aside class="sidebar-rail" id="appSidebar" aria-label="Main Navigation">
+    <div class="sidebar-top">
+      <a href="#validate" class="sidebar-brand" title="Email Validator" id="sidebarBrand">
+        <img src="/static/image/logo.png" alt="Email Validator" class="sidebar-brand-img" width="32" height="32">
+      </a>
+      <nav class="sidebar-nav" aria-label="Sections">
+        <button type="button" class="sidebar-nav-item active" id="navValidate" title="Validate (Input Panel)" data-target="input" aria-label="Validate">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span class="sidebar-tooltip">Validate</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-item" id="navResults" title="Results Table" data-target="results" aria-label="Results">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="9" y1="21" x2="9" y2="9"></line>
+          </svg>
+          <span class="sidebar-tooltip">Results</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-item" id="navDownloads" title="Downloads &amp; Export" data-target="downloads" aria-label="Downloads">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="sidebar-tooltip">Downloads</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-item" id="navSettings" title="Validation Settings" data-target="settings" aria-label="Settings">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="sidebar-tooltip">Settings</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <button type="button" class="sidebar-nav-item" id="infoModalBtn" title="Instructions &amp; Info" aria-label="Instructions &amp; Info">
+        <img src="/static/image/info_icon.png" alt="Info icon" class="info-btn-icon" width="20" height="20">
+        <span class="sidebar-tooltip">Instructions &amp; Info</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ 2. MAIN DASHBOARD WRAPPER ============ -->
+  <div class="main-wrapper">
+
+    <!-- Topbar Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="btn-pane-toggle" id="togglePaneBtn" title="Toggle panel width (Collapse/Expand)" aria-label="Toggle panel width">
+          <svg class="toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+        </button>
+
+        <div class="topbar-title-wrap">
+          <h1 class="topbar-title">Email Validator</h1>
+          <div class="engine-badge" title="Live DNS MX verification active">
+            <span class="engine-dot"></span>
+            <span>Enterprise Engine</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="db-nav-pill" id="dbStatusBadge" title="Open Database Dashboard" aria-label="Open Database Dashboard">
+          <svg class="db-nav-icon" viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
+            <path d="M10 38 V50 C10 55.5 19.8 60 32 60 C44.2 60 54 55.5 54 50 V38 C54 43.5 44.2 48 32 48 C19.8 48 10 43.5 10 38 Z" fill="#2e68cc"/>
+            <path d="M10 25 V38 C10 43.5 19.8 48 32 48 C44.2 48 54 43.5 54 38 V25 C54 30.5 44.2 35 32 35 C19.8 35 10 30.5 10 25 Z" fill="#428df5"/>
+            <path d="M10 13 V25 C10 30.5 19.8 35 32 35 C44.2 35 54 30.5 54 25 V13 C54 18.5 44.2 23 32 23 C19.8 23 10 18.5 10 13 Z" fill="#5dc2ff"/>
+            <ellipse cx="32" cy="13" rx="22" ry="9.5" fill="#6af0d4"/>
+            <circle class="db-icon-dot" cx="17.5" cy="23.5" r="2.7" fill="#ffffff"/>
+            <circle class="db-icon-dot" cx="17.5" cy="35.5" r="2.7" fill="#ffffff"/>
+            <circle class="db-icon-dot" cx="17.5" cy="48.5" r="2.7" fill="#ffffff"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Split Pane Layout -->
+    <div class="split-pane-layout" id="splitPaneLayout">
+
+      <!-- ============ COLLAPSIBLE INPUT / DOWNLOADS SIDE PANEL ============ -->
+      <aside class="pane-input" id="inputPane" aria-label="Data Input &amp; Options">
+        <div class="pane-inner">
+
+          <!-- ============ VIEW 1: DATA INPUT ============ -->
+          <div class="pane-view" id="paneViewInput">
+            <!-- Pane Header -->
+            <div class="pane-header">
+              <div class="pane-header-title">
+                <span class="pane-header-icon" aria-hidden="true">⚡</span>
+                <h2>Validate Emails</h2>
+              </div>
+              <button type="button" class="btn-pane-close" id="closePaneBtn" title="Collapse panel" aria-label="Collapse panel">✕</button>
+            </div>
+
+            <!-- 1. Upload File(s) Section -->
+            <div class="input-card upload-card">
+              <div class="card-section-head">
+                <span class="card-section-label">Upload File(s)</span>
+              </div>
+              <div class="field">
+                <label class="dropzone" id="dropzone" for="fileInput" tabindex="0" aria-describedby="uploadHint">
+                  <span class="dropzone-icon" aria-hidden="true">📂</span>
+                  <span class="dropzone-text"><strong>Choose files</strong> or drag &amp; drop</span>
+                  <div class="format-tags">
+                    <span class="format-tag">.CSV</span>
+                    <span class="format-tag">.XLSX</span>
+                    <span class="format-tag">.TXT</span>
+                    <span class="format-tag">.XLSM</span>
+                  </div>
+                  <span class="dropzone-sub" id="uploadHint">Up to 50 files · max 10 MB each</span>
+                </label>
+                <input type="file" id="fileInput" multiple accept=".txt,.csv,.xlsx,.xlsm" hidden>
+                <ul class="file-list" id="fileList" aria-label="Selected files"></ul>
+              </div>
+            </div>
+
+            <!-- 2. Paste Emails Section -->
+            <div class="input-card paste-card">
+              <div class="card-section-head">
+                <span class="card-section-label">Paste Raw Emails</span>
+                <button type="button" class="btn-link-action" id="sampleBtn">⚡ Load demo</button>
+              </div>
+              <textarea id="pasteText" rows="3" spellcheck="false" class="mono-textarea"
+                placeholder="Paste email addresses here (one per line, comma or space separated)..."></textarea>
+              <div class="paste-footer">
+                <p class="hint-text" id="pasteHint" aria-live="polite">No addresses detected yet.</p>
+              </div>
+            </div>
+
+            <!-- 3. Validation Options -->
+            <fieldset class="input-card options-card" id="settingsSection">
+              <div class="card-section-head">
+                <legend class="card-section-label">Validation Options</legend>
+              </div>
+              <label class="option-row">
+                <input type="checkbox" id="dedup" checked>
+                <div class="option-desc">
+                  <strong>Remove duplicate emails</strong>
+                  <span>Keep only first occurrence across rows &amp; text</span>
+                </div>
+              </label>
+              <label class="option-row">
+                <input type="checkbox" id="excludeRoles">
+                <div class="option-desc">
+                  <strong>Remove role inboxes</strong>
+                  <span>Exclude info@, support@, sales@, etc.</span>
+                </div>
+              </label>
+            </fieldset>
+
+            <!-- 4. Action Buttons -->
+            <div class="input-actions">
+              <button class="btn btn-primary" id="validateBtn" type="button">
+                <span>⚡ Validate &amp; Clean List</span>
+              </button>
+              <button class="btn btn-secondary" id="clearBtn" type="button">↺ Clear</button>
+            </div>
+            <div class="shortcut-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run</div>
+            <div class="alert error" id="formError" role="alert" hidden></div>
+          </div>
+
+          <!-- ============ VIEW 2: DOWNLOADS & EXPORT (SHOWN ON DOWNLOAD CLICK) ============ -->
+          <div class="pane-view" id="paneViewDownloads" hidden>
+            <div class="pane-header">
+              <div class="pane-header-title">
+                <span class="pane-header-icon text-forest" aria-hidden="true">📥</span>
+                <h2>Downloads &amp; Export</h2>
+              </div>
+              <button type="button" class="btn-pane-close" id="closeDownloadsPaneBtn" title="Collapse panel" aria-label="Collapse panel">✕</button>
+            </div>
+
+            <div class="input-card download-card" id="downloadsBlock">
+              <div class="card-section-head">
+                <span class="card-section-label">Export Data</span>
+                <span id="dlStatusNote" class="status-note">Live ready</span>
+              </div>
+
+              <div id="dlActiveState" class="dl-active-state">
+                <!-- Valid Emails Group -->
+                <div class="dl-group dl-valid-group">
+                  <div class="dl-group-header">
+                    <span class="group-title text-forest">● Valid Emails</span>
+                    <span id="dlValidCount" class="badge-count text-forest">0 emails</span>
+                  </div>
+                  <div class="dl-btns-row">
+                    <button class="btn btn-sm btn-outline-forest" id="dlValidCsv" type="button">📥 CSV</button>
+                    <button class="btn btn-sm btn-outline" id="dlValidTxt" type="button">📄 TXT</button>
+                    <button class="btn btn-sm btn-outline" id="copyValid" type="button">📋 Copy</button>
+                  </div>
+                </div>
+
+                <!-- Invalid Emails Group -->
+                <div class="dl-group dl-invalid-group">
+                  <div class="dl-group-header">
+                    <span class="group-title text-brick">● Removed / Invalid</span>
+                    <span id="dlInvalidCount" class="badge-count text-brick">0 emails</span>
+                  </div>
+                  <div class="dl-btns-row">
+                    <button class="btn btn-sm btn-outline-brick" id="dlInvalidCsv" type="button">📥 CSV with reasons</button>
+                    <button class="btn btn-sm btn-outline" id="dlInvalidTxt" type="button">📄 TXT</button>
+                  </div>
+                </div>
+
+                <!-- Excel Complete Workbook -->
+                <div class="dl-excel-wrap">
+                  <button class="btn btn-sm btn-excel" id="dlExcel" type="button">
+                    <span>📊 Download Complete Excel Workbook (.xlsx)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-card" style="font-size:0.75rem; color:var(--text-muted); line-height:1.5;">
+              <strong style="color:var(--text-main); display:block; margin-bottom:4px;">Export Formats</strong>
+              <span>CSV files include all processed fields. TXT files contain one email per line. Excel workbooks include separate sheets for Valid, Invalid, and All addresses.</span>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+      <!-- ============ MAIN DATA DASHBOARD AREA ============ -->
+      <main class="pane-data" id="mainPane" aria-label="Validation Results Dashboard">
+
+        <div id="results" class="results-dashboard">
+
+          <!-- 1. ROW OF FOUR METRIC CARDS -->
+          <div class="metrics-grid" role="region" aria-label="Validation Metrics Summary">
+            <!-- Checked Card -->
+            <div class="metric-card metric-checked">
+              <div class="metric-header">
+                <span class="metric-label">Checked</span>
+                <span class="metric-icon" aria-hidden="true">📋</span>
+              </div>
+              <div class="metric-number-wrap">
+                <span class="metric-number tabular-num" id="statTotal">0</span>
+                <span id="summaryTotal" style="display:none">0</span>
+              </div>
+              <span class="metric-footer">Total evaluated</span>
+            </div>
+
+            <!-- Valid Card (Forest) -->
+            <div class="metric-card metric-valid">
+              <div class="metric-header">
+                <span class="metric-label text-forest">Valid</span>
+                <span class="metric-icon text-forest" aria-hidden="true">✅</span>
+              </div>
+              <div class="metric-number-wrap">
+                <span class="metric-number tabular-num text-forest" id="statValid">0</span>
+                <span class="metric-pct tabular-num text-forest" id="statValidPct">(0%)</span>
+                <span id="summaryValid" style="display:none">0</span>
+                <span id="summaryValidPct" style="display:none">(0%)</span>
+              </div>
+              <span class="metric-footer text-forest">Clean &amp; deliverable</span>
+            </div>
+
+            <!-- Removed Card (Brick) -->
+            <div class="metric-card metric-removed">
+              <div class="metric-header">
+                <span class="metric-label text-brick">Removed</span>
+                <span class="metric-icon text-brick" aria-hidden="true">❌</span>
+              </div>
+              <div class="metric-number-wrap">
+                <span class="metric-number tabular-num text-brick" id="statInvalid">0</span>
+                <span id="summaryInvalid" style="display:none">0</span>
+              </div>
+              <span class="metric-footer text-brick">Failed checks</span>
+            </div>
+
+            <!-- Duplicates Card (Amber) -->
+            <div class="metric-card metric-duplicates">
+              <div class="metric-header">
+                <span class="metric-label text-amber">Duplicates</span>
+                <span class="metric-icon text-amber" aria-hidden="true">🔁</span>
+              </div>
+              <div class="metric-number-wrap">
+                <span class="metric-number tabular-num text-amber" id="statDup">0</span>
+                <span id="summaryDup" style="display:none">0</span>
+              </div>
+              <span class="metric-footer text-amber">Repeated entries</span>
+            </div>
+          </div>
+
+          <!-- Problem Warning Box -->
+          <div class="alert warn" id="problems" hidden></div>
+
+          <!-- 2. "WHY REMOVED" BREAKDOWN -->
+          <div class="dashboard-panel panel-reasons">
+            <div class="panel-header-title">
+              <h3>Why addresses were removed</h3>
+              <span class="panel-sub">Failure reason distribution across invalid, dead-domain and role inboxes</span>
+            </div>
+            <div id="reasonBars" class="bars">
+              <p class="empty-note">No addresses removed yet. Run validation to see error distribution.</p>
+            </div>
+          </div>
+
+          <!-- 3. THE RESULTS TABLE (THE FOCUS) -->
+          <div class="dashboard-panel panel-table" id="resultsTableCard">
+            <!-- Table Toolbar -->
+            <div class="table-toolbar">
+              <div class="segmented-tabs" role="tablist" aria-label="Filter results">
+                <button type="button" class="seg active" data-filter="all" role="tab" aria-selected="true">
+                  All Checked <span class="tab-badge" id="tabAllCount">0</span>
+                </button>
+                <button type="button" class="seg" data-filter="valid" role="tab" aria-selected="false">
+                  <span class="tab-dot text-forest">●</span> Valid <span class="tab-badge good" id="tabValidCount">0</span>
+                </button>
+                <button type="button" class="seg" data-filter="invalid" role="tab" aria-selected="false">
+                  <span class="tab-dot text-brick">●</span> Removed <span class="tab-badge bad" id="tabInvalidCount">0</span>
+                </button>
+              </div>
+
+              <div class="search-box-wrap">
+                <svg class="search-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="search" id="searchBox" placeholder="Search email, verdict, reason…" aria-label="Search results">
+              </div>
+            </div>
+
+            <!-- Dense Table with Sticky Headers -->
+            <div class="table-dense-wrap">
+              <table class="dense-table" aria-label="Validation Results Table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="th-email">Email Address</th>
+                    <th scope="col" class="th-verdict">Verdict</th>
+                    <th scope="col" class="th-reason">Reason / Details</th>
+                    <th scope="col" class="th-source">Source Input</th>
+                  </tr>
+                </thead>
+                <tbody id="rows">
+                  <tr class="empty-row">
+                    <td colspan="4" class="empty-cell">No validation results yet. Choose files or paste email addresses, then click Validate.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Table Footer Bar -->
+            <div class="table-footer-bar">
+              <span id="rowCount" class="table-row-count tabular-num">Showing 0 of 0 rows</span>
+              <button class="btn btn-secondary btn-sm" id="moreBtn" type="button" hidden>Show more rows</button>
+            </div>
+          </div>
+
+        </div>
+
+      </main>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Loading Overlay -->
+<div class="overlay" id="overlay" hidden>
+  <div class="overlay-box" role="status">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="overlayText">Verifying DNS MX &amp; cleaning email list…</p>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- ============ WELCOME / SUMMARY ALERT MODAL ============ -->
+<div class="welcome-modal-overlay" id="welcomeModalOverlay">
+  <div class="welcome-modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <div class="modal-badge-icon" aria-hidden="true">
+        <img src="/static/image/info_icon.png" alt="Info" width="22" height="22" style="object-fit: contain;">
+      </div>
+      <button type="button" class="modal-close-btn" id="modalCloseX" aria-label="Close alert">✕</button>
+    </div>
+    <div class="modal-content">
+      <h2 class="modal-title" id="modalTitle">Clean your email list</h2>
+      <p class="modal-desc">
+        Upload files, paste raw emails, or both. Invalid, disposable, dead-domain and
+        duplicate addresses are removed, and your clean list is ready to download.
+      </p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary modal-confirm-btn" id="modalConfirmBtn">
+        <span>Get Started &rarr;</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS UNDER CONSTRUCTION ALERT MODAL ============ -->
+<div class="welcome-modal-overlay hidden" id="settingsModalOverlay">
+  <div class="welcome-modal-box" role="alertdialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-header">
+      <div class="modal-badge-icon" aria-hidden="true">🚧</div>
+      <button type="button" class="modal-close-btn" id="settingsModalCloseX" aria-label="Close alert">✕</button>
+    </div>
+    <div class="modal-content">
+      <h2 class="modal-title" id="settingsModalTitle">Settings</h2>
+      <p class="modal-desc">This module is in construction period.</p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary modal-confirm-btn" id="settingsModalConfirmBtn">
+        <span>OK</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DATABASE DASHBOARD MODAL ============ -->
+<div class="welcome-modal-overlay hidden" id="dbDashboardModalOverlay">
+  <div class="welcome-modal-box db-modal-box" role="dialog" aria-modal="true" aria-labelledby="dbModalTitle">
+    <div class="modal-header">
+      <div class="pane-header-title">
+        <span class="pane-header-icon" aria-hidden="true">🗄️</span>
+        <h2 class="modal-title" id="dbModalTitle">Database Dashboard</h2>
+      </div>
+      <div class="db-header-actions">
+        <button type="button" class="btn-link-action" id="dbModalRefreshBtn">↻ Refresh</button>
+        <button type="button" class="modal-close-btn" id="dbModalCloseX" aria-label="Close database dashboard">✕</button>
+      </div>
+    </div>
+
+    <div class="db-stats-row">
+      <div class="metric-card metric-valid">
+        <span class="metric-label text-forest">Validated Collection</span>
+        <span class="metric-number tabular-num text-forest" id="dbValidCollectionCount">0</span>
+        <span class="metric-footer text-forest"><code>validated_mail</code></span>
+      </div>
+      <div class="metric-card metric-removed">
+        <span class="metric-label text-brick">Removed Collection</span>
+        <span class="metric-number tabular-num text-brick" id="dbInvalidCollectionCount">0</span>
+        <span class="metric-footer text-brick"><code>invalid_mail</code></span>
+      </div>
+    </div>
+
+    <!-- Download from Database Bar -->
+    <div class="db-export-bar">
+      <div class="db-export-left">
+        <span class="card-section-label">Download Database</span>
+        <select id="dbExportScope" class="input-sm db-select" aria-label="Database export collection">
+          <option value="valid">Valid Emails</option>
+          <option value="invalid">Removed / Invalid</option>
+          <option value="all">All Records</option>
+        </select>
+      </div>
+      <div class="db-export-btns">
+        <button type="button" class="btn btn-sm btn-outline-forest" id="dbDlCsvBtn">📥 CSV</button>
+        <button type="button" class="btn btn-sm btn-outline" id="dbDlTxtBtn">📄 TXT</button>
+        <button type="button" class="btn btn-sm btn-excel db-btn-excel" id="dbDlExcelBtn">📊 Excel (.xlsx)</button>
+      </div>
+    </div>
+
+    <!-- Sub-tabs: Records CRUD vs Validation History -->
+    <div class="db-tabs-row">
+      <div class="segmented-tabs" role="tablist" aria-label="Database Dashboard Views">
+        <button type="button" class="seg active" id="dbViewTabRecords" data-dbview="records" role="tab" aria-selected="true">
+          Browse &amp; Edit Records (CRUD)
+        </button>
+        <button type="button" class="seg" id="dbViewTabHistory" data-dbview="history" role="tab" aria-selected="false">
+          Validation History
+        </button>
+      </div>
+    </div>
+
+    <!-- CRUD Records View -->
+    <div id="dbPanelRecords" class="db-panel-section">
+      <div class="db-crud-toolbar">
+        <div class="segmented-tabs" role="tablist" aria-label="Select Collection">
+          <button type="button" class="seg active" data-dbcol="valid">
+            <span class="tab-dot text-forest">●</span> Validated
+          </button>
+          <button type="button" class="seg" data-dbcol="invalid">
+            <span class="tab-dot text-brick">●</span> Removed
+          </button>
+        </div>
+
+        <div class="db-crud-right">
+          <input type="search" id="dbRecordSearch" class="input-sm db-search-input" placeholder="Search email, reason, source…" aria-label="Search database records">
+          <button type="button" class="btn btn-sm btn-primary" id="dbShowAddBtn">+ Add Email</button>
+        </div>
+      </div>
+
+      <!-- Create / Add Record Form -->
+      <form id="dbAddForm" class="db-add-form" hidden>
+        <input type="email" id="dbAddEmail" class="input-sm" placeholder="email@domain.com" required>
+        <input type="text" id="dbAddReason" class="input-sm" placeholder="Reason (optional)">
+        <input type="text" id="dbAddSource" class="input-sm" placeholder="Source (e.g. Manual Entry)">
+        <select id="dbAddCollection" class="input-sm" aria-label="Collection">
+          <option value="valid">Valid</option>
+          <option value="invalid">Removed</option>
+        </select>
+        <div class="db-add-actions">
+          <button type="submit" class="btn btn-sm btn-primary" id="dbAddSubmitBtn">Save</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="dbAddCancelBtn">Cancel</button>
+        </div>
+      </form>
+
+      <div class="alert error" id="dbCrudError" role="alert" hidden></div>
+
+      <div class="table-dense-wrap db-crud-wrap">
+        <table class="dense-table" aria-label="Database Records">
+          <thead>
+            <tr>
+              <th scope="col">Email Address</th>
+              <th scope="col">Reason</th>
+              <th scope="col">Source</th>
+              <th scope="col" class="th-db-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="dbCrudRows">
+            <tr class="empty-row">
+              <td colspan="4" class="empty-cell">Loading database records…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="db-pagination">
+        <span id="dbPaginationInfo" class="table-row-count tabular-num">Page 1 of 1 (0 records)</span>
+        <div class="db-page-btns">
+          <button type="button" class="btn btn-sm btn-outline" id="dbPrevPageBtn" disabled>&larr; Prev</button>
+          <button type="button" class="btn btn-sm btn-outline" id="dbNextPageBtn" disabled>Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Validation History View -->
+    <div id="dbPanelHistory" class="db-panel-section" hidden>
+      <div class="table-dense-wrap db-history-wrap">
+        <table class="dense-table" aria-label="Database Validation History">
+          <thead>
+            <tr>
+              <th scope="col">Run Time</th>
+              <th scope="col">Checked</th>
+              <th scope="col">Valid</th>
+              <th scope="col">Removed</th>
+              <th scope="col">Duplicates</th>
+              <th scope="col" class="th-db-actions">Action</th>
+            </tr>
+          </thead>
+          <tbody id="dbHistoryRows">
+            <tr class="empty-row">
+              <td colspan="6" class="empty-cell">Loading history…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary modal-confirm-btn" id="dbModalConfirmBtn">
+        <span>Close</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/app.js?v=32" defer></script>
+</body>
+</html>
